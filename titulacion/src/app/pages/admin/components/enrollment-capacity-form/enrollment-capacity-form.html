@@ -1,0 +1,188 @@
+<div style="padding: 24px; background-color: #f8fafc; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; min-height: 100vh;">
+    
+    <div style="background: #ffffff; padding: 20px; border-radius: 16px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); border: 1px solid #e2e8f0; margin-bottom: 24px; display: flex; flex-wrap: wrap; gap: 24px; align-items: center;">
+        <div style="flex: 1; min-width: 240px; display: flex; flex-direction: column; gap: 6px;">
+            <label style="font-weight: 700; font-size: 13px; color: #475569; text-transform: uppercase; letter-spacing: 0.5px;">Carrera / Programa de Idiomas</label>
+            <p-select 
+                [options]="careers()" 
+                optionLabel="name" 
+                optionValue="id" 
+                [ngModel]="carreraSeleccionadaId()"
+                (onChange)="carreraSeleccionadaId.set($event.value)"
+                placeholder="Seleccione la Carrera"
+                styleClass="w-full">
+            </p-select>
+        </div>
+
+        <div style="flex: 1; min-width: 240px; display: flex; flex-direction: column; gap: 6px;">
+            <label style="font-weight: 700; font-size: 13px; color: #475569; text-transform: uppercase; letter-spacing: 0.5px;">Periodo Académico Lectivo</label>
+            <p-select 
+                [options]="schoolPeriods()" 
+                optionLabel="name" 
+                optionValue="id" 
+                [ngModel]="periodoLectivoId()"
+                (onChange)="periodoLectivoId.set($event.value)"
+                placeholder="Seleccione el Periodo"
+                styleClass="w-full">
+            </p-select>
+        </div>
+    </div>
+
+    <div style="display: flex; gap: 16px; flex-direction: row; flex-wrap: wrap; margin-bottom: 24px; width: 100%;">
+        @for (nivel of academicPeriods(); track nivel.id) {
+            <div 
+                (click)="seleccionarNivel(nivel.id)"
+                [style.background-color]="nivelSeleccionadoId() === nivel.id ? '#eff6ff' : '#ffffff'"
+                [style.border-color]="nivelSeleccionadoId() === nivel.id ? '#3b82f6' : '#cbd5e1'"
+                style="flex: 1; min-width: 180px; max-width: 260px; padding: 14px 18px; border-radius: 12px; border-width: 2px; border-style: solid; cursor: pointer; display: flex; align-items: center; justify-content: space-between; transition: all 0.2s ease; user-select: none;">
+                
+                <div style="display: flex; flex-direction: column; gap: 2px;">
+                    <span style="font-size: 11px; font-weight: 600; color: #64748b; text-transform: uppercase;">Nivel</span>
+                    <span style="font-size: 18px; font-weight: 700; color: #0f172a;">{{ nivel.name }}</span>
+                </div>
+                <div [style.color]="nivelSeleccionadoId() === nivel.id ? '#3b82f6' : '#94a3b8'">
+                    <i class="pi pi-clone" style="font-size: 16px;"></i>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div style="display: flex; gap: 24px; flex-wrap: wrap; width: 100%;">
+        
+        <div style="flex: 2; min-width: 450px; background: #ffffff; padding: 24px; border-radius: 16px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); border: 1px solid #e2e8f0;">
+            <h3 style="color: #0f172a; margin: 0 0 24px 0; font-size: 18px; font-weight: 700;">
+                Distribución de Horarios y Disponibilidad - <span style="color:#2563eb;">{{ nombreNivelActivo() }}</span>
+            </h3>
+
+            <div style="display: flex; flex-direction: column; gap: 28px;">
+                @for (fila of matrizJornadas(); track fila.jornadaId) {
+                    <div style="background-color: #f8fafc; padding: 18px; border-radius: 12px; border: 1px solid #f1f5f9;">
+                        <span style="font-weight: 800; font-size: 15px; color: #1e293b; display: block; margin-bottom: 14px; text-transform: uppercase; letter-spacing: 0.5px; border-left: 4px solid #3b82f6; padding-left: 8px;">
+                            Jornada {{ fila.jornadaNombre }}
+                        </span>
+                        
+                        @if (fila.bloquesHorarios.length === 0) {
+                            <span style="font-size: 13px; color: #94a3b8; font-style: italic; display: block; padding: 4px 0;">No hay paralelos u oferta planificada en esta jornada.</span>
+                        }
+
+                        <div style="display: flex; flex-direction: column; gap: 16px;">
+                            @for (bloque of fila.bloquesHorarios; track bloque.horarioNombre) {
+                                <div style="background: #ffffff; padding: 12px; border-radius: 8px; border: 1px dashed #e2e8f0;">
+                                    <div style="font-size: 12px; font-weight: 700; color: #64748b; margin-bottom: 8px; display: flex; align-items: center; gap: 6px;">
+                                        <i class="pi pi-clock" style="font-size: 11px;"></i> Bloque: {{ bloque.horarioNombre }}
+                                    </div>
+                                    
+                                    <div style="display: flex; flex-wrap: wrap; gap: 12px;">
+                                        @for (celda of bloque.celdas; track celda.id) {
+                                            <div 
+                                                (click)="abrirEdicionCupo(celda)"
+                                                [style.background-color]="celda.colorSemaforo === 'verde' ? '#f0fdf4' : celda.colorSemaforo === 'naranja' ? '#fff7ed' : '#fef2f2'"
+                                                [style.border-color]="celda.colorSemaforo === 'verde' ? '#22c55e' : celda.colorSemaforo === 'naranja' ? '#f97316' : '#ef4444'"
+                                                style="border-width: 1px; border-style: solid; border-radius: 8px; padding: 10px; min-width: 135px; flex: 1; max-width: 180px; cursor: pointer; display: flex; flex-direction: column; gap: 2px; transition: transform 0.2s ease;">
+                                                
+                                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                                    <span style="font-weight: 700; color: #0f172a; font-size: 14px;">{{ celda.paralelo }}</span>
+                                                    <span 
+                                                        [style.background-color]="celda.colorSemaforo === 'verde' ? '#22c55e' : celda.colorSemaforo === 'naranja' ? '#f97316' : '#ef4444'"
+                                                        style="width: 7px; height: 7px; border-radius: 50%;">
+                                                    </span>
+                                                </div>
+                                                <div style="margin-top: 4px; font-size: 12px; color: #475569; font-weight: 500;">
+                                                    Inscritos: <strong style="color: #0f172a;">{{ celda.estudiantesContados }}</strong> / {{ celda.cupoMaximo }}
+                                                </div>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div style="flex: 1; min-width: 280px; display: flex; flex-direction: column; gap: 24px;">
+            <div style="background: #ffffff; padding: 24px; border-radius: 16px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); border: 1px solid #e2e8f0;">
+                <h3 style="color: #0f172a; margin: 0 0 16px 0; font-size: 15px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #64748b;">
+                    Métricas del Nivel
+                </h3>
+                <div style="display: flex; flex-direction: column; gap: 12px;">
+                    <div style="display: flex; justify-content: space-between; border-bottom: 1px dashed #e2e8f0; padding-bottom: 8px;">
+                        <span style="color: #475569; font-weight: 500;">Cupos Asignados:</span>
+                        <span style="font-weight: 700; color: #2563eb;">{{ totalCuposNivel() }}</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; border-bottom: 1px dashed #e2e8f0; padding-bottom: 8px;">
+                        <span style="color: #475569; font-weight: 500;">Estudiantes Ocupando:</span>
+                        <span style="font-weight: 700; color: #f97316;">{{ totalOcupadosNivel() }}</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; padding-bottom: 4px;">
+                        <span style="color: #475569; font-weight: 500;">Disponibilidad:</span>
+                        <span style="font-weight: 700; color: #22c55e;">{{ totalDisponiblesNivel() }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div style="background: #ffffff; padding: 24px; border-radius: 16px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); border: 1px solid #e2e8f0; display: flex; justify-content: center; align-items: center; position: relative; height: 240px;">
+                <p-chart type="doughnut" [data]="chartData()" [options]="chartOptions()" styleClass="w-full h-full"></p-chart>
+                <div style="position: absolute; display: flex; flex-direction: column; align-items: center; text-align: center; pointer-events: none;">
+                    <span style="font-size: 32px; font-weight: 900; color: #0f172a;">{{ porcentajeOcupacionGlobal() }}%</span>
+                    <span style="font-size: 10px; color: #64748b; font-weight: 700; text-transform: uppercase;">Ocupado</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <p-dialog 
+        header="Gestión de Cupos del Paralelo" 
+        [(visible)]="mostrarModalCrud" 
+        [modal]="true" 
+        [style]="{ width: '420px' }" 
+        [resizable]="false"
+        [draggable]="false">
+        
+        @if (celdaSeleccionada()) {
+            <div style="display: flex; flex-direction: column; gap: 16px; padding-top: 8px;">
+                <div style="background-color: #f1f5f9; padding: 12px; border-radius: 8px;">
+                    <span style="display: block; font-size: 12px; color: #475569; font-weight: 600;">CONFIGURACIÓN DEL CURSO:</span>
+                    <strong style="font-size: 16px; color: #0f172a;">{{ celdaSeleccionada()?.paralelo }} - {{ celdaSeleccionada()?.horario }}</strong>
+                    <span style="display: block; font-size: 13px; color: #64748b; margin-top: 4px;">Alumnos Inscritos actualmente: {{ celdaSeleccionada()?.estudiantesContados }}</span>
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 6px;">
+                    <label style="font-weight: 700; font-size: 13px; color: #334155;">Capacidad Máxima (Cupos)</label>
+                    <input 
+                        pInputText 
+                        type="number" 
+                        [ngModel]="cupoEdicionInput()"
+                        (ngModelChange)="cupoEdicionInput.set($event)"
+                        style="width: 100%; font-size: 16px; font-weight: 600; padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px;" />
+                </div>
+
+                <div style="display: flex; justify-content: space-between; gap: 12px; margin-top: 12px;">
+                    <p-button 
+                        label="Borrar Cupo" 
+                        icon="pi pi-trash" 
+                        severity="danger" 
+                        [disabled]="celdaSeleccionada()!.estudiantesContados > 0"
+                        (onClick)="eliminarCupoExistente()">
+                    </p-button>
+
+                    <div style="display: flex; gap: 8px;">
+                        <p-button 
+                            label="Cancelar" 
+                            severity="secondary" 
+                            (onClick)="mostrarModalCrud.set(false)">
+                        </p-button>
+                        <p-button 
+                            label="Guardar" 
+                            icon="pi pi-check" 
+                            severity="success" 
+                            (onClick)="guardarCupoModificado()">
+                        </p-button>
+                    </div>
+                </div>
+            </div>
+        }
+    </p-dialog>
+
+</div>
